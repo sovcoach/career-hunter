@@ -7,6 +7,9 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- **"CAN" counts as Canada for remote postings.** A `search.location_rules.remote` entry "Canada" also matches the country code `CAN`, in capitals, as a whole token, as in "REMOTE/TELETRAVAIL, ON, CAN". Before, such a posting was skipped as `location_rule`. "Cancun", "Canberra", "CANX" or the word "can" never match it, and the on-site list and role filters are unchanged. A posting already skipped stays skipped. No schema change: `search.db` stays at 38 and the EI record at 5.
+
 ## [0.12.0] - 2026-11-25
 
 ### Added
