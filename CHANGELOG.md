@@ -7,8 +7,13 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-11-30
+
 ### Fixed
-- **"CAN" counts as Canada for remote postings.** A `search.location_rules.remote` entry "Canada" also matches the country code `CAN`, in capitals, as a whole token, as in "REMOTE/TELETRAVAIL, ON, CAN". Before, such a posting was skipped as `location_rule`. "Cancun", "Canberra", "CANX" or the word "can" never match it, and the on-site list and role filters are unchanged. A posting already skipped stays skipped. No schema change: `search.db` stays at 38 and the EI record at 5.
+- **"CAN" counts as Canada for remote postings.** A `search.location_rules.remote` entry "Canada" also matches the country code `CAN`, in capitals, as a whole token, as in "REMOTE/TELETRAVAIL, ON, CAN". Before, such a posting was skipped as `location_rule`. "Cancun", "Canberra", "CANX" or the word "can" never match it, and the on-site list and role filters are unchanged. A posting already skipped stays skipped.
+
+### Upgrading
+- No schema or config change: `search.db` stays at 38 and the EI record at 5. Its release checkout uses `v0.12.1`.
 
 ## [0.12.0] - 2026-11-25
 
@@ -404,7 +409,8 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - GitHub Actions CI: lint, type check, tests with an 85% coverage floor, and a full-history gitleaks scan with a checksum-pinned binary.
 - Documentation: README, SETUP, ARCHITECTURE, DECISIONS, SECURITY and CONTRIBUTING, plus issue and PR templates.
 
-[Unreleased]: https://github.com/sovcoach/career-hunter/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/sovcoach/career-hunter/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/sovcoach/career-hunter/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sovcoach/career-hunter/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/sovcoach/career-hunter/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/sovcoach/career-hunter/compare/v0.10.0...v0.11.0
