@@ -15,7 +15,8 @@ Keychain, which needs the logged-in user's session.
 - launchd's own stdout and stderr go to /dev/null. Each command writes its own log,
   into the data folder's logs/, only after the storage guard has passed, so launchd
   never creates a log file under /Volumes while the drive is missing.
-- A plist holds the program path and CAREERHUNTER_DATA_DIR, and nothing secret.
+- A plist holds the program path and CAREERHUNTER_DATA_DIR, and nothing secret. The
+  program is the careerhunter of the venv that runs the install (`program`).
 """
 
 from __future__ import annotations
@@ -67,9 +68,18 @@ def discover_plist_path(home: Path | None = None) -> Path:
 
 
 def program() -> Path:
-    """The careerhunter entry point of this installation (the venv's script)."""
+    """The careerhunter entry point of this installation.
+
+    The script beside the running interpreter comes first, so an install always names
+    the venv it runs from, even with another careerhunter first on PATH. PATH is only
+    the fallback when that script doesn't exist. The interpreter path is not resolved:
+    a venv's python is a symlink out of the venv.
+    """
+    own = Path(sys.executable).with_name("careerhunter")
+    if own.exists():
+        return own
     found = shutil.which("careerhunter")
-    return Path(found) if found else Path(sys.executable).with_name("careerhunter")
+    return Path(found) if found else own
 
 
 def _quiet_paths() -> dict[str, str]:
