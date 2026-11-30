@@ -7,6 +7,14 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-11-30
+
+### Fixed
+- **`service install` names the venv it runs from.** Both plists get the `careerhunter` beside the Python that runs the install, even when another checkout's `careerhunter` comes first on PATH. PATH is used only when that venv has no `careerhunter`. Before, PATH came first, so an install run from one checkout could leave both agents running another checkout's code.
+
+### Upgrading
+- No schema or config change: `search.db` stays at 38 and the EI record at 5. Its release checkout uses `v0.12.2`. Agents installed earlier keep the program their plists name; check it with `careerhunter doctor` (`bot service`, `watch service`) and reinstall from the release checkout if it names another one.
+
 ## [0.12.1] - 2026-11-30
 
 ### Fixed
@@ -409,7 +417,8 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - GitHub Actions CI: lint, type check, tests with an 85% coverage floor, and a full-history gitleaks scan with a checksum-pinned binary.
 - Documentation: README, SETUP, ARCHITECTURE, DECISIONS, SECURITY and CONTRIBUTING, plus issue and PR templates.
 
-[Unreleased]: https://github.com/sovcoach/career-hunter/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/sovcoach/career-hunter/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/sovcoach/career-hunter/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/sovcoach/career-hunter/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sovcoach/career-hunter/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/sovcoach/career-hunter/compare/v0.11.0...v0.11.1

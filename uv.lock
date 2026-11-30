@@ -79,7 +79,7 @@ wheels = [
 
 [[package]]
 name = "career-hunter"
-version = "0.12.1"
+version = "0.12.2"
 source = { editable = "." }
 dependencies = [
     { name = "keyring" },

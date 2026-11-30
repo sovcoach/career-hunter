@@ -50,6 +50,41 @@ def test_plist_contents(tmp_path: Path) -> None:
     assert "token" not in str(doc).lower()
 
 
+def _venv(tmp_path: Path, *, with_script: bool) -> Path:
+    bin_dir = tmp_path / "example-checkout" / ".venv" / "bin"
+    bin_dir.mkdir(parents=True)
+    if with_script:
+        (bin_dir / "careerhunter").write_text("#!/bin/sh\n")
+    return bin_dir
+
+
+def test_program_is_the_running_venv_s_script_before_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = _venv(tmp_path, with_script=True)
+    monkeypatch.setattr(service.sys, "executable", str(bin_dir / "python"))
+    monkeypatch.setattr(service.shutil, "which", lambda _name: "/opt/example/bin/careerhunter")
+    assert service.program() == bin_dir / "careerhunter"
+
+
+def test_program_falls_back_to_path_without_a_venv_script(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = _venv(tmp_path, with_script=False)
+    monkeypatch.setattr(service.sys, "executable", str(bin_dir / "python"))
+    monkeypatch.setattr(service.shutil, "which", lambda _name: "/opt/example/bin/careerhunter")
+    assert service.program() == Path("/opt/example/bin/careerhunter")
+
+
+def test_program_names_the_venv_script_when_neither_exists(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bin_dir = _venv(tmp_path, with_script=False)
+    monkeypatch.setattr(service.sys, "executable", str(bin_dir / "python"))
+    monkeypatch.setattr(service.shutil, "which", lambda _name: None)
+    assert service.program() == bin_dir / "careerhunter"
+
+
 def test_install_status_uninstall(tmp_path: Path, launch_agents: Path) -> None:
     run = fake_launchctl()
     paths = service.install(
