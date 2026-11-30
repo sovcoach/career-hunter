@@ -21,7 +21,10 @@ remote posting may match either list, because "Example City or Remote" can be
 either. With no work model and no "remote" in the location, a title with the whole
 word "remote" is read as remote too (Batch R), and the `remote` list may then match the
 location or the title ("Analyst - Countrywide - Remote" at "Example City"). A list
-that is unset or empty does not constrain its work models.
+that is unset or empty does not constrain its work models. A `remote` entry "Canada"
+also matches the country code "CAN" in capitals as a whole token, as in
+"REMOTE/TELETRAVAIL, ON, CAN" (0.12.1); "Cancun", "Canberra" or the word "can" never
+match it.
 
 Travel never skips a posting: offsites, retreats, conferences, client or customer
 visits, required travel. A posting is skipped as `office_days_elsewhere` when its
@@ -435,21 +438,35 @@ def _place_allowed(posting: PostingText, rules: Mapping[str, Any]) -> bool:
     if posting.work_model in ("onsite", "hybrid"):
         return not onsite or _any(posting.location, onsite)
     if posting.work_model == "remote":
-        return not remote or _any(posting.location, remote)
+        return not remote or _any_region(posting.location, remote)
     if posting.work_model is None and inferred_remote(posting.location):
         # Inferred, not given: "Example City or Remote" may be either kind of job.
-        return not remote or _any(posting.location, remote) or _any(posting.location, onsite)
+        return not remote or _any_region(posting.location, remote) or _any(posting.location, onsite)
     if posting.work_model is None and inferred_remote(posting.title):
         # "Remote" only in the title ("Analyst - Countrywide - Remote" at "Example
         # City"): read as remote, and the remote region may be named in either.
         return (
             not remote
-            or _any(posting.location, remote)
-            or _any(posting.title, remote)
+            or _any_region(posting.location, remote)
+            or _any_region(posting.title, remote)
             or _any(posting.location, onsite)
         )
     # No work model from the board and no "remote": treated as on-site.
     return not onsite or _any(posting.location, onsite)
+
+
+# The country code a board may give for Canada ("REMOTE/TELETRAVAIL, ON, CAN"): in
+# capitals, with no letter or digit on either side, so "Cancun", "Canberra" and the word
+# "can" never match it (0.12.1).
+_CANADA_CODE = re.compile(r"(?<![^\W_])CAN(?![^\W_])")
+
+
+def _any_region(haystack: str, regions: list[str]) -> bool:
+    """`_any` for the `remote` list, where "Canada" also matches the code CAN."""
+    if _any(haystack, regions):
+        return True
+    canada = any(_fold(region) == "canada" for region in regions)
+    return canada and _CANADA_CODE.search(haystack) is not None
 
 
 def inferred_remote(location: str) -> bool:

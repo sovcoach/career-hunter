@@ -216,6 +216,68 @@ def test_two_different_units_in_a_sentence_with_none_attached_count_for_nothing(
     assert salary("Paid hourly or monthly, $20 to start.") is None
 
 
+CANADA_REMOTE = {
+    "search": {"location_rules": {"onsite_hybrid": ["Example City"], "remote": ["Canada"]}}
+}
+
+
+@pytest.mark.parametrize(
+    ("location", "work_model"),
+    [
+        ("REMOTE/TELETRAVAIL, ON, CAN", None),
+        ("Remote - CAN", None),
+        ("Remote (CAN)", None),
+        ("Example Town, CAN", "remote"),
+        ("Remote, Example Town, CAN", "remote"),
+    ],
+)
+def test_the_country_code_can_counts_as_canada_for_remote(
+    location: str, work_model: str | None
+) -> None:
+    found = verdict("Coordinator", location=location, work_model=work_model, config=CANADA_REMOTE)
+    assert found.reason is None
+
+
+def test_the_country_code_can_counts_in_a_remote_title() -> None:
+    found = verdict(
+        "Coordinator - Remote, CAN", location="Other Town", work_model=None, config=CANADA_REMOTE
+    )
+    assert found.reason is None
+
+
+@pytest.mark.parametrize(
+    ("location", "work_model"),
+    [
+        ("Remote, Cancun", None),
+        ("Remote - Canberra", None),
+        ("Remote, Canyon Town", None),
+        ("Remote, can", None),
+        ("Remote, Can", None),
+        ("Remote, CANX", None),
+        ("Remote, XCAN", None),
+        ("Remote, CAN2", None),
+        ("Cancun", "remote"),
+        ("Canberra", "remote"),
+    ],
+)
+def test_can_inside_a_word_or_not_in_capitals_is_not_canada(
+    location: str, work_model: str | None
+) -> None:
+    found = verdict("Coordinator", location=location, work_model=work_model, config=CANADA_REMOTE)
+    assert found.reason == "location_rule"
+
+
+def test_can_counts_only_where_the_remote_list_names_canada() -> None:
+    elsewhere = {"search": {"location_rules": {"remote": ["Exampleland"]}}}
+    found = verdict("Coordinator", location="Remote, CAN", work_model=None, config=elsewhere)
+    assert found.reason == "location_rule"
+    # On-site: only the on-site list is checked, so CAN does not stand for Canada there.
+    onsite = verdict(
+        "Coordinator", location="Example Town, CAN", work_model="onsite", config=CANADA_REMOTE
+    )
+    assert onsite.reason == "location_rule"
+
+
 def test_location_rules_and_role_filters() -> None:
     config = {
         "search": {"location_rules": {"onsite_hybrid": ["Example City"], "remote": ["Canada"]}}
